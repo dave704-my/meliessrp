@@ -51,6 +51,11 @@ canvas{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none}
 input[type=range]{width:100%;accent-color:var(--pink)}
 textarea,input[type=text],select{width:100%;background:#0a0526;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:400 13px Poppins,system-ui,sans-serif}
 textarea{resize:vertical;min-height:120px}
+.tpl{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:14px;background:rgba(10,5,38,.55)}
+.tpl h3{margin:0 0 8px;font:500 13px Poppins,system-ui,sans-serif;color:var(--mute)}
+.tg{display:grid;gap:7px;margin-bottom:12px}.tg .btn{min-height:36px;padding:6px 14px}
+.tg b{font:700 12px Poppins,system-ui,sans-serif;letter-spacing:.04em}.t-bank{color:#add8e6}.t-sms{color:#ff4b4b}
+.g2{display:grid;grid-template-columns:110px 1fr;gap:7px}
 .hint{margin:6px 0 10px;color:var(--mute);font-size:12px}
 .row{display:flex;align-items:center;gap:10px;margin:10px 0;flex-wrap:wrap}
 .pad{display:grid;grid-template-columns:repeat(3,40px);gap:6px}
@@ -84,15 +89,24 @@ footer{max-width:1280px;margin:0 auto;padding:0 16px 28px;color:var(--mute);font
 <div class="stage"><div id="vp"><canvas id="cv" role="img" aria-label="Pratinjau gambar"></canvas><canvas id="ov" aria-hidden="true"></canvas></div></div>
 <p id="info"></p>
 <p class="hint2">Ctrl + scroll atau cubit untuk zoom. Tahan Spasi lalu seret (atau alat Tangan) untuk menggeser tampilan. Ctrl+V menempel gambar dari clipboard.</p>
-<p class="hint2">Punya ide atau saran? Hubungi saya (discord : @davee704).</p>
 <div id="res" hidden><img id="out" alt="Hasil gambar"></div>
 </section>
 <aside>
 <div class="card"><h2>Teks roleplay</h2>
-<textarea id="t" aria-label="Teks roleplay">/me Weng Tachibana membuka laptop dan mulai bekerja.
-/do Layar laptop menyala dan menampilkan wajah Weng Tachibana, seorang anak dari Desire Weng dan Akane Tachibana.
-Melie: Selamat datang di Melie Corporation, silahkan pukuli anak yang namanya Desire Weng.</textarea>
-<p class="hint">Baris /me dan /do otomatis berubah menjadi baris * berwarna pink (#ff9ad8), begitu juga baris yang diawali *. Untuk warna lain, awali baris dengan kode seperti {#9ad8ff}. Teks juga bisa digeser langsung di gambar.</p>
+<textarea id="t" aria-label="Teks roleplay">/me Melie membuka laptop dan mulai bekerja.
+/do Layar laptop terlihat menyala.
+Melie: Selamat datang di Melie Corporation.</textarea>
+<p class="hint">Baris /me dan /do otomatis berubah menjadi baris * berwarna pink (#ff9ad8), begitu juga baris yang diawali *. Untuk warna lain, awali baris dengan kode seperti {#9ad8ff}. Kode warna juga boleh dipakai di tengah baris. Teks juga bisa digeser langsung di gambar.</p>
+<div class="tpl"><h3>Template chatlog</h3>
+<div class="tg"><b class="t-bank">BANK</b>
+<div class="g2"><select id="bd" aria-label="Arah transfer"><option value="to">to (ke)</option><option value="from">from (dari)</option></select><input type="text" id="ba" value="1" inputmode="decimal" maxlength="14" aria-label="Jumlah uang" placeholder="Jumlah, mis. 100"></div>
+<input type="text" id="bn" value="User" maxlength="40" aria-label="Nama user bank" placeholder="Nama user">
+<button class="btn" id="badd">Tambah baris BANK</button></div>
+<div class="tg"><b class="t-sms">SMS</b>
+<div class="g2"><select id="sd" aria-label="Arah SMS"><option value="to">to (ke)</option><option value="from">from (dari)</option></select><input type="text" id="sn" value="User" maxlength="40" aria-label="Nama user SMS" placeholder="Nama user"></div>
+<input type="text" id="sm" maxlength="200" aria-label="Isi pesan" placeholder="Isi pesan (kosong = tanpa baris MESSAGE)">
+<button class="btn" id="sadd">Tambah baris SMS</button></div>
+<button class="btn" id="tclr">Kosongkan teks</button></div>
 <label class="lb" for="fam">Font</label><select id="fam"></select>
 <div id="s1" style="margin-top:10px"></div>
 <div class="row"><label for="col">Warna teks</label><input type="color" id="col" value="#ffffff"></div>
@@ -118,7 +132,7 @@ Melie: Selamat datang di Melie Corporation, silahkan pukuli anak yang namanya De
 <select id="dl" aria-label="Pilih draft"></select>
 <div class="row"><button class="btn" id="ld">Muat draft</button><button class="btn" id="xd">Hapus draft</button></div></div>
 </aside></main>
-<footer>© David Marbun 2026</footer>
+<footer>Dibuat oleh dave704</footer>
 <script>
 const $=i=>document.getElementById(i),cv=$('cv'),ov=$('ov'),vp=$('vp');
 const K='melie-ssrp-drafts',DEF='Tahoma,Verdana,Arial,sans-serif',PINK='#ff9ad8',MINC=24;
@@ -161,7 +175,14 @@ function drawRegion(g,r,cr){const x0=Math.max(r.x,cr.x),y0=Math.max(r.y,cr.y),x1
 g.drawImage(regionCv(r),x0-r.x,y0-r.y,x1-x0,y1-y0,x0-cr.x,y0-cr.y,x1-x0,y1-y0)}
 
 /* teks */
-function wrap(g,l,mw){const o=[];let a='';for(const w of l.split(' ')){const b=a?a+' '+w:w;if(a&&g.measureText(b).width>mw){o.push(a);a=w}else a=b}o.push(a);return o}
+const CRE=/(\{#[0-9a-f]{3,8}\})/i;
+function runsOf(l,c){const r=[];l.split(CRE).forEach(p=>{if(!p)return;const m=p.match(/^\{(#[0-9a-f]{3,8})\}$/i);if(m)c=m[1];else r.push({t:p,c})});return r}
+function wrapRuns(g,runs,mw){const words=[];let w=[];
+runs.forEach(r=>{r.t.split('').forEach(ch=>{if(ch===' '){if(w.length)words.push(w);w=[]}else{const L=w[w.length-1];if(L&&L.c===r.c)L.t+=ch;else w.push({t:ch,c:r.c})}})});if(w.length)words.push(w);
+const ww=x=>x.reduce((a,p)=>a+g.measureText(p.t).width,0),sp=g.measureText(' ').width,out=[];let cur=[],cw=0;
+words.forEach(x=>{const w2=ww(x);if(cur.length&&cw+sp+w2>mw){out.push(cur);cur=[x];cw=w2}else{cur.push(x);cw=cur.length>1?cw+sp+w2:w2}});if(cur.length)out.push(cur);
+if(!out.length)out.push([]);
+return out.map(ws=>{const r=[];ws.forEach((x,i)=>{if(i){const pc=r[r.length-1]?r[r.length-1].c:'#fff';r.push({t:' ',c:pc})}x.forEach(p=>r.push(p))});return r})}
 function rr(g,x,y,w,h,r){r=Math.min(r,w/2,h/2);g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();g.fill()}
 function drawText(g,cr){const s=$('t').value;if(!s.trim())return;
 const k=base.width/1280,f=val('fs')*k,sh=val('sh')*k,bo=$('bo').checked,pad=bo?val('bpd')*k:0;
@@ -169,12 +190,12 @@ g.font='600 '+f+'px '+$('fam').value;g.textBaseline='top';g.lineJoin='round';
 const x=tpos.x-cr.x,y=tpos.y-cr.y,mw=Math.max(f*4,cr.w*.98-x-pad*2),L=[];
 s.split('\n').forEach(l=>{let c=$('col').value;const m=l.match(/^\{(#[0-9a-f]{3,8})\}/i);if(m){c=m[1];l=l.slice(m[0].length)}
 if(/^\s*\/(me|do)\b/i.test(l)){l='* '+l.replace(/^\s*\/(me|do)\s*/i,'');if(!m)c=PINK}else if(!m&&/^\s*\*/.test(l))c=PINK;
-wrap(g,l,mw).forEach(p=>L.push({p,c}))});
-const lh=f*1.25;let bw=0;L.forEach(o=>{bw=Math.max(bw,g.measureText(o.p).width)});
+wrapRuns(g,runsOf(l,c),mw).forEach(r=>L.push(r))});
+const lw=r=>r.reduce((a,p)=>a+g.measureText(p.t).width,0),lh=f*1.25;let bw=0;L.forEach(r=>{bw=Math.max(bw,lw(r))});
 if(bo){g.fillStyle='rgba(0,0,0,'+val('bop')/100+')';rr(g,x,y,bw+pad*2,(L.length-1)*lh+f*1.2+pad*2,6*k)}
-L.forEach((o,i)=>{const yy=y+pad+i*lh,xx=x+pad;
-if(sh>0){g.shadowColor='rgba(0,0,0,.85)';g.shadowBlur=sh*2;g.shadowOffsetX=g.shadowOffsetY=sh*.5;g.strokeStyle='#000';g.lineWidth=sh*1.6;g.strokeText(o.p,xx,yy)}
-g.fillStyle=o.c;g.fillText(o.p,xx,yy);g.shadowColor='transparent'})}
+L.forEach((r,i)=>{const yy=y+pad+i*lh;let xx=x+pad;
+r.forEach(p=>{if(sh>0){g.shadowColor='rgba(0,0,0,.85)';g.shadowBlur=sh*2;g.shadowOffsetX=g.shadowOffsetY=sh*.5;g.strokeStyle='#000';g.lineWidth=sh*1.6;g.strokeText(p.t,xx,yy)}
+g.fillStyle=p.c;g.fillText(p.t,xx,yy);g.shadowColor='transparent';xx+=g.measureText(p.t).width})})}
 
 /* efek */
 function fx(g,w,h){const R=rnd(seed),ca=val('ca'),gl=val('gl'),gr=val('gr');
@@ -315,6 +336,16 @@ catch(e){msg('Gagal upload ke ImgBB ('+(e.message||'error')+'). Coba lagi atau p
 finally{b.disabled=false;b.textContent=old}};
 $('lkc').onclick=async()=>{const ok=await copyText($('lkv').value);msg(ok?'Kode disalin.':'Gagal menyalin, salin manual dari kotak.')};
 $('lkv').onfocus=e=>e.target.select();
+
+/* template chatlog */
+function clean(v,d){v=String(v||'').replace(/[{}\n\r]/g,'').trim();return v||d}
+function addLines(arr){const t=$('t');let v=t.value;if(v&&!v.endsWith('\n'))v+='\n';t.value=v+arr.join('\n');t.dispatchEvent(new Event('input',{bubbles:true}));t.scrollTop=t.scrollHeight}
+function money(v){v=clean(v,'1').replace(/^\$/,'').replace(/\s/g,'');const m=v.match(/^(\d[\d,]*)(?:\.(\d*))?$/);if(!m)return null;let i=m[1].replace(/,/g,'').replace(/^0+(?=\d)/,''),d=m[2]||'';if(d.length>2){[i,d]=Number(i+'.'+d).toFixed(2).split('.')}else d=d.padEnd(2,'0');return '$'+i.replace(/\B(?=(\d{3})+(?!\d))/g,',')+'.'+d}
+$('badd').onclick=()=>{const a=money($('ba').value),n=clean($('bn').value,'User');if(!a){msg('Jumlah harus berupa angka, contoh: 100 atau 2,500.');return}
+addLines(['{#add8e6}BANK: {#ffffff}You\'ve transferred {#00ff00}'+a+' {#ffffff}'+$('bd').value+' {#ffff00}'+n]);msg('Baris BANK ditambahkan.')};
+$('sadd').onclick=()=>{const n=clean($('sn').value,'User'),m=clean($('sm').value,'');
+const r=['{#ff0000}SMS: {#ffff00}Message sent '+$('sd').value+' {#00ffff}'+n];if(m)r.push('{#ff0000}MESSAGE: {#ffff00}'+m);addLines(r);msg(m?'Baris SMS dan MESSAGE ditambahkan.':'Baris SMS ditambahkan.')};
+$('tclr').onclick=()=>{const t=$('t');if(!t.value)return;t.value='';t.dispatchEvent(new Event('input',{bubbles:true}));msg('Teks dikosongkan. Undo untuk mengembalikan.')};
 $('sv').onclick=()=>{exportCanvas().toBlob(b=>b?saveBlob(b):msg('Gagal membuat gambar.'),'image/png')};
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const[m,n]=b.dataset.m.split(',').map(Number),st=Math.max(1,Math.round(base.width*.004));if(m||n){tpos.x+=m*st;tpos.y+=n*st}else tpos=defPos(crop);sched();later()});
 $('rs').onclick=()=>{seed=Math.random()*1e9|0;sched();commit()};
