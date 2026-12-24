@@ -346,11 +346,11 @@ function clean(v,d){v=String(v||'').replace(/[{}\n\r]/g,'').trim();return v||d}
 function addLines(arr){const t=$('t');let v=t.value;if(v&&!v.endsWith('\n'))v+='\n';t.value=v+arr.join('\n');t.dispatchEvent(new Event('input',{bubbles:true}));t.scrollTop=t.scrollHeight}
 function money(v){v=clean(v,'1').replace(/^\$/,'').replace(/\s/g,'');const m=v.match(/^(\d[\d,]*)(?:\.(\d*))?$/);if(!m)return null;let i=m[1].replace(/,/g,'').replace(/^0+(?=\d)/,''),d=m[2]||'';if(d.length>2){[i,d]=Number(i+'.'+d).toFixed(2).split('.')}else d=d.padEnd(2,'0');return '$'+i.replace(/\B(?=(\d{3})+(?!\d))/g,',')+'.'+d}
 $('badd').onclick=()=>{const a=money($('ba').value),n=clean($('bn').value,'User');if(!a){msg('Jumlah harus berupa angka, contoh: 100 atau 2,500.');return}
-addLines(['{#add8e6}BANK: {#ffffff}You\'ve transferred {#00ff00}'+a+' {#ffffff}'+$('bd').value+' {#ffff00}'+n]);msg('Baris BANK ditambahkan.')};
+const to=$('bd').value==='to';addLines(['{#add8e6}BANK: {#ffffff}You\'ve '+(to?'transferred':'received')+' {#00ff00}'+a+' {#ffffff}'+(to?'to':'from')+' {#ffff00}'+n]);msg('Baris BANK ditambahkan.')};
 $('padd').onclick=()=>{const a=money($('pa').value),n=clean($('pn').value,'User');if(!a){msg('Jumlah harus berupa angka, contoh: 100 atau 2,500.');return}
 const to=$('pd').value==='to';addLines(['{#add8e6}PAYINFO: {#ffffff}You\'ve '+(to?'paid':'received')+' {#00ff00}'+a+' {#ffffff}'+(to?'to':'from')+' {#ffff00}'+n]);msg('Baris PAYINFO ditambahkan.')};
 $('sadd').onclick=()=>{const n=clean($('sn').value,'User'),m=clean($('sm').value,'');
-const r=['{#ff0000}SMS: {#ffff00}Message sent '+$('sd').value+' {#00ffff}'+n];if(m)r.push('{#ff0000}MESSAGE: {#ffff00}'+m);addLines(r);msg(m?'Baris SMS dan MESSAGE ditambahkan.':'Baris SMS ditambahkan.')};
+const r=['{#ff0000}SMS: {#ffff00}Message '+($('sd').value==='to'?'sent to':'from')+' {#00ffff}'+n];if(m)r.push('{#ff0000}MESSAGE: {#ffff00}'+m);addLines(r);msg(m?'Baris SMS dan MESSAGE ditambahkan.':'Baris SMS ditambahkan.')};
 $('tclr').onclick=()=>{const t=$('t');if(!t.value)return;t.value='';t.dispatchEvent(new Event('input',{bubbles:true}));msg('Teks dikosongkan. Undo untuk mengembalikan.')};
 $('sv').onclick=()=>{exportCanvas().toBlob(b=>b?saveBlob(b):msg('Gagal membuat gambar.'),'image/png')};
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const[m,n]=b.dataset.m.split(',').map(Number),st=Math.max(1,Math.round(base.width*.004));if(m||n){tpos.x+=m*st;tpos.y+=n*st}else tpos=defPos(crop);sched();later()});
