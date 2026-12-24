@@ -102,6 +102,10 @@ Melie: Selamat datang di Melie Corporation.</textarea>
 <div class="g2"><select id="bd" aria-label="Arah transfer"><option value="to">to (ke)</option><option value="from">from (dari)</option></select><input type="text" id="ba" value="1" inputmode="decimal" maxlength="14" aria-label="Jumlah uang" placeholder="Jumlah, mis. 100"></div>
 <input type="text" id="bn" value="User" maxlength="40" aria-label="Nama user bank" placeholder="Nama user">
 <button class="btn" id="badd">Tambah baris BANK</button></div>
+<div class="tg"><b class="t-bank">PAY</b>
+<div class="g2"><select id="pd" aria-label="Arah pay"><option value="to">to (bayar)</option><option value="from">from (terima)</option></select><input type="text" id="pa" value="1" inputmode="decimal" maxlength="14" aria-label="Jumlah pay" placeholder="Jumlah, mis. 100"></div>
+<input type="text" id="pn" value="User" maxlength="40" aria-label="Nama user pay" placeholder="Nama user">
+<button class="btn" id="padd">Tambah baris PAY</button></div>
 <div class="tg"><b class="t-sms">SMS</b>
 <div class="g2"><select id="sd" aria-label="Arah SMS"><option value="to">to (ke)</option><option value="from">from (dari)</option></select><input type="text" id="sn" value="User" maxlength="40" aria-label="Nama user SMS" placeholder="Nama user"></div>
 <input type="text" id="sm" maxlength="200" aria-label="Isi pesan" placeholder="Isi pesan (kosong = tanpa baris MESSAGE)">
@@ -343,6 +347,8 @@ function addLines(arr){const t=$('t');let v=t.value;if(v&&!v.endsWith('\n'))v+='
 function money(v){v=clean(v,'1').replace(/^\$/,'').replace(/\s/g,'');const m=v.match(/^(\d[\d,]*)(?:\.(\d*))?$/);if(!m)return null;let i=m[1].replace(/,/g,'').replace(/^0+(?=\d)/,''),d=m[2]||'';if(d.length>2){[i,d]=Number(i+'.'+d).toFixed(2).split('.')}else d=d.padEnd(2,'0');return '$'+i.replace(/\B(?=(\d{3})+(?!\d))/g,',')+'.'+d}
 $('badd').onclick=()=>{const a=money($('ba').value),n=clean($('bn').value,'User');if(!a){msg('Jumlah harus berupa angka, contoh: 100 atau 2,500.');return}
 addLines(['{#add8e6}BANK: {#ffffff}You\'ve transferred {#00ff00}'+a+' {#ffffff}'+$('bd').value+' {#ffff00}'+n]);msg('Baris BANK ditambahkan.')};
+$('padd').onclick=()=>{const a=money($('pa').value),n=clean($('pn').value,'User');if(!a){msg('Jumlah harus berupa angka, contoh: 100 atau 2,500.');return}
+const to=$('pd').value==='to';addLines(['{#add8e6}PAYINFO: {#ffffff}You\'ve '+(to?'paid':'received')+' {#00ff00}'+a+' {#ffffff}'+(to?'to':'from')+' {#ffff00}'+n]);msg('Baris PAYINFO ditambahkan.')};
 $('sadd').onclick=()=>{const n=clean($('sn').value,'User'),m=clean($('sm').value,'');
 const r=['{#ff0000}SMS: {#ffff00}Message sent '+$('sd').value+' {#00ffff}'+n];if(m)r.push('{#ff0000}MESSAGE: {#ffff00}'+m);addLines(r);msg(m?'Baris SMS dan MESSAGE ditambahkan.':'Baris SMS ditambahkan.')};
 $('tclr').onclick=()=>{const t=$('t');if(!t.value)return;t.value='';t.dispatchEvent(new Event('input',{bubbles:true}));msg('Teks dikosongkan. Undo untuk mengembalikan.')};
